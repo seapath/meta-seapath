@@ -19,6 +19,14 @@ on:
     types:
       - completed
 
+# A new push to a PR makes the delegation for the previous commits useless:
+# cancel it. The PR number is only known from the artifact, so the group is
+# keyed on the PR head repository and branch instead. The run dispatched to the
+# main repository is cancelled there by the new dispatch.
+concurrency:
+  group: "pr-delegation-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}"
+  cancel-in-progress: true
+
 jobs:
   delegate-main-repo:
     name: "Delegate to the main repository"
